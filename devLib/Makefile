@@ -25,6 +25,8 @@ VERSION=$(shell cat ../VERSION)
 DESTDIR?=/usr
 PREFIX?=/local
 
+include ../Optimized.mk
+
 LDCONFIG?=ldconfig
 
 ifneq ($V,1)
@@ -35,7 +37,7 @@ STATIC=libwiringPiDev.a
 DYNAMIC=libwiringPiDev.so.$(VERSION)
 
 #DEBUG	= -g -O0
-DEBUG	= -O2
+DEBUG	= $(WIRINGOP_RELEASE_FLAGS)
 CC	= gcc
 INCLUDE	= -I.
 DEFS	= -D_GNU_SOURCE
@@ -68,7 +70,7 @@ $(STATIC):	$(OBJ)
 
 $(DYNAMIC):	$(OBJ)
 	$Q echo "[Link (Dynamic)]"
-	$Q $(CC) -shared -Wl,-soname,libwiringPiDev.so$(WIRINGPI_SONAME_SUFFIX) -o libwiringPiDev.so.$(VERSION) -lpthread $(OBJ)
+	$Q $(CC) $(WIRINGOP_LINK_FLAGS) -shared -Wl,-soname,libwiringPiDev.so$(WIRINGPI_SONAME_SUFFIX) -o libwiringPiDev.so.$(VERSION) -lpthread $(OBJ)
 
 .c.o:
 	$Q echo [Compile] $<

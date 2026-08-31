@@ -22,17 +22,19 @@
 #    along with wiringPi.  If not, see <http://www.gnu.org/licenses/>.
 #################################################################################
 
+include ../Optimized.mk
+
 ifneq ($V,1)
 Q ?= @
 endif
 
 #DEBUG	= -g -O0
-DEBUG	= -O3
+DEBUG	= $(WIRINGOP_RELEASE_FLAGS)
 CC	= gcc
 INCLUDE	= -I/usr/local/include
 CFLAGS	= $(DEBUG) -Wall $(INCLUDE) -Winline -pipe
 
-LDFLAGS	= -L/usr/local/lib
+LDFLAGS	= $(WIRINGOP_LINK_FLAGS) -L/usr/local/lib
 LDLIBS    = -lwiringPi -lwiringPiDev -lpthread -lm -lcrypt -lrt
 
 # Should not alter anything below this line
