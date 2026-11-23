@@ -39,9 +39,9 @@ DYNAMIC=libwiringPiDev.so.$(VERSION)
 #DEBUG	= -g -O0
 DEBUG	= $(WIRINGOP_RELEASE_FLAGS)
 CC	= gcc
-INCLUDE	= -I.
+INCLUDE	= -I. -I../wiringPi
 DEFS	= -D_GNU_SOURCE
-CFLAGS	= $(DEBUG) $(DEFS) -Wformat=2 -Wall -Winline $(INCLUDE) -pipe -fPIC
+CFLAGS	= $(DEBUG) $(DEFS) $(WIRINGOP_WARNING_FLAGS) -Winline $(INCLUDE) -pipe -fPIC
 
 LIBS    =
 
@@ -58,9 +58,12 @@ OBJ	=	$(SRC:.c=.o)
 HEADERS	=	ds1302.h gertboard.h  lcd128x64.h  lcd.h  maxdetect.h piFace.h  piGlow.h  piNes.h\
 		scrollPhat.h
 
-all:		$(DYNAMIC)
+all:		$(STATIC)
 
 static:		$(STATIC)
+
+.PHONY: shared install-shared
+shared:		$(DYNAMIC)
 
 $(STATIC):	$(OBJ)
 	$Q echo "[Link (Static)]"
@@ -88,7 +91,9 @@ tags:	$(SRC)
 
 
 .PHONY:	install
-install:	$(DYNAMIC)
+install:	install-static
+
+install-shared:	$(DYNAMIC)
 	$Q echo "[Install Headers]"
 	$Q install -m 0755 -d						$(DESTDIR)$(PREFIX)/include
 	$Q install -m 0644 $(HEADERS)					$(DESTDIR)$(PREFIX)/include

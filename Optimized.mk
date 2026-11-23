@@ -7,16 +7,20 @@
 WIRINGOP_OPT_FLAGS ?= -O3
 WIRINGOP_RELEASE_DEFS ?= -DNDEBUG
 WIRINGOP_LTO_FLAGS ?= -flto=auto
+WIRINGOP_WARNING_FLAGS ?= -Wall -Wextra -Wformat=2 -Werror
+WIRINGOP_LINK_MODE ?= static
 
 WIRINGOP_UNAME_S := $(shell uname -s 2>/dev/null)
 WIRINGOP_UNAME_M := $(shell uname -m 2>/dev/null)
 WIRINGOP_BOARD_MODEL := $(shell if [ -r /proc/device-tree/model ]; then tr -d '\000' < /proc/device-tree/model 2>/dev/null; fi)
 
-WIRINGOP_CPU_FLAGS ?=
+ifeq ($(origin WIRINGOP_CPU_FLAGS),undefined)
+WIRINGOP_CPU_FLAGS :=
 ifeq ($(WIRINGOP_UNAME_S),Linux)
 ifneq ($(filter aarch64 arm64,$(WIRINGOP_UNAME_M)),)
 ifneq ($(findstring Orange Pi 5,$(WIRINGOP_BOARD_MODEL)),)
 WIRINGOP_CPU_FLAGS := -mcpu=native
+endif
 endif
 endif
 endif
