@@ -11,7 +11,7 @@
 ```
 # cd wiringOP
 # ./build clean
-# ./build 
+# ./build
 ```
 
 ---
@@ -212,7 +212,7 @@
  +------+-----+----------+------+---+   PRIME  +---+------+----------+-----+------+
 ```
 
-## Allwinner A64 
+## Allwinner A64
 
 ### Orange Pi Win/Winplus
 
@@ -325,7 +325,7 @@
  +------+-----+----------+------+---+  Zero 2  +---+------+----------+-----+------+
 ```
 
-## RockChip RK3399 
+## RockChip RK3399
 
 ### Orange Pi RK3399
 
@@ -357,7 +357,7 @@
  | GPIO | wPi |   Name   | Mode | V | Physical | V | Mode | Name     | wPi | GPIO |
  +------+-----+----------+------+---+OPi RK3399+---+------+----------+-----+------+
  ```
- 
+
  ### Orange Pi 4/4B/4 LTS
 
  ```

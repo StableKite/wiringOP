@@ -56,7 +56,7 @@ all:		gpio
 version.h:	../VERSION
 	$Q echo Need to run newVersion above.
 
-gpio:	$(OBJ)
+gpio:	$(OBJ) $(filter %.a,$(LIBS))
 	$Q echo [Link]
 	$Q $(CC) -o $@ $(OBJ) $(LDFLAGS) $(LIBS)
 
