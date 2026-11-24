@@ -8,6 +8,10 @@ static uint32_t bank1[BLOCK_SIZE / sizeof(uint32_t)];
 static uint32_t clocks[BLOCK_SIZE / sizeof(uint32_t)];
 static uint32_t bank4[BLOCK_SIZE / sizeof(uint32_t)];
 static uint32_t ioc[BLOCK_SIZE / sizeof(uint32_t)];
+static uint32_t bank0[BLOCK_SIZE / sizeof(uint32_t)];
+static uint32_t pmu1_ioc[BLOCK_SIZE / sizeof(uint32_t)];
+static uint32_t pmu2_ioc[BLOCK_SIZE / sizeof(uint32_t)];
+static uint32_t pmu_clocks[BLOCK_SIZE / sizeof(uint32_t)];
 static int extension_value;
 
 static void extension_write(struct wiringPiNodeStruct *node, int pin, int value)
@@ -26,6 +30,26 @@ static void check_write(int numbering, int pin)
   assert((bank1[0] & 0xffffU) == 0x20U);
 }
 
+static void check_mux(int global)
+{
+  wiringPiMode = WPI_MODE_GPIO;
+  for (int mode = 2; mode <= 16; ++mode) {
+    pinModeAlt(global, mode);
+    assert(orangepi_get_gpio_mode(global) == mode);
+    assert(getAlt(global) == mode);
+  }
+  pinModeAlt(global, 0);
+  assert(getAlt(global) == 0);
+  pinModeAlt(global, 1);
+  assert(getAlt(global) == 1);
+  pinModeAlt(global, 11);
+  assert(getAlt(global) == 11);
+  pinModeAlt(global, -1);
+  assert(getAlt(global) == 11);
+  pinModeAlt(global, 17);
+  assert(getAlt(global) == 11);
+}
+
 int main(void)
 {
   int descriptors[2];
@@ -38,6 +62,10 @@ int main(void)
   rk3588_soc_info_t.cur_base = clocks;
   rk3588_soc_info_t.gpio4_base = bank4;
   rk3588_soc_info_t.bus_ioc_base = ioc;
+  rk3588_soc_info_t.gpio0_base = bank0;
+  rk3588_soc_info_t.pmu1_ioc_base = pmu1_ioc;
+  rk3588_soc_info_t.pmu2_ioc_base = pmu2_ioc;
+  rk3588_soc_info_t.pmu1cur_base = pmu_clocks;
   gpio = bank1;
   wiringPiSetuped = TRUE;
 
@@ -80,6 +108,24 @@ int main(void)
   assert(extension_value == HIGH);
   assert((bank4[0] & 0xffffU) == 0x20U);
   wiringPiNodes = NULL;
+
+  check_mux(47); /* GPIO1_B7: I2C mux state 11 -> GPIO -> state 11. */
+  assert(ioc[0x2c / 4] == (0xf0000000U | (10U << 12)));
+  wiringPiMode = WPI_MODE_PINS;
+  pinModeAlt(0, 0);
+  assert(getAlt(0) == 0);
+  wiringPiMode = WPI_MODE_PHYS;
+  pinModeAlt(3, 11);
+  assert(getAlt(3) == 11);
+  check_mux(131); /* Global GPIO > 63 must not wrap in getAlt. */
+  check_mux(28); /* GPIO0_D4: PMU2 and BUS_IOC for mux >= 8. */
+  assert((pmu2_ioc[0x10 / 4] & 0xfU) == 8U);
+  assert((ioc[0x1c / 4] & 0xfU) == 10U);
+  assert(orangepi_set_gpio_alt(-1, 3) == -1);
+  assert(orangepi_set_gpio_alt(160, 3) == -1);
+  assert(orangepi_set_gpio_alt(47, 16) == -1);
+  assert(getAlt(-1) == -1);
+  assert(getAlt(160) == -1);
 
   wiringPiMode = WPI_MODE_UNINITIALISED;
   bank1[0] = 0x20;

@@ -3150,7 +3150,8 @@ int getAlt (int pin)
 {
 	int alt;
 
-	pin &= 63;
+	if (!isOnBoardPin(pin))
+		return -1;
 
 	if (wiringPiMode == WPI_MODE_PINS)
 		pin = pinToGpio [pin];
@@ -3159,6 +3160,8 @@ int getAlt (int pin)
 	else if (wiringPiMode != WPI_MODE_GPIO)
 		return 0;
 
+	if (pin < 0)
+		return -1;
 	alt = orangepi_get_gpio_mode(pin);
 
 	return alt;
@@ -4390,64 +4393,40 @@ void pinEnableED01Pi (int pin)
 
 void pinModeAlt (int pin, int mode)
 {
-  (void)pin ;
-  (void)mode ;
-
-  setupCheck ("pinModeAlt") ;
-
-/*
-#ifdef CONFIG_ORANGEPI
-#if !(defined CONFIG_ORANGEPI_RK3399 || defined CONFIG_ORANGEPI_4 || defined CONFIG_ORANGEPI_4_LTS || defined CONFIG_ORANGEPI_800 || defined CONFIG_ORANGEPI_R1PLUS || CONFIG_ORANGEPI_2G_IOT)
-        if(version == ORANGEPI) {
-                if (wiringPiDebug)
-                        printf("PinModeAlt: pin:%d,mode:%d\n", pin, mode);
-                if ((pin & PI_GPIO_MASK) == 0) {
-                        if (wiringPiMode == WPI_MODE_PINS)
-                                pin = pinToGpio[pin];
-                        else if (wiringPiMode == WPI_MODE_PHYS)
-                                pin = physToGpio[pin];
-                        else if (wiringPiMode != WPI_MODE_GPIO)
-                                  return;
-
-                        if (-1 == pin) {
-                                printf("[%s:L%d] the pin:%d is invaild,please check it over!\n",
-                                                        __func__,  __LINE__, pin);
-                                return;
-                        }
-
-			if ( mode <= 1 || mode >= 8){
-                                printf("[%s:L%d] the mode:%d is invaild,please check it over!\n",
-                                                        __func__,  __LINE__, mode);
-				return;
-			}
-
-			orangepi_set_gpio_alt(pin, mode);
-
-			return;
-                } else {
-                        return ;
-                }
-        }
-#endif
-#endif
-*/
-
-/*
-  if ((pin & PI_GPIO_MASK) == 0)
-  {
-    if (wiringPiMode == WPI_MODE_PINS)
-      pin = pinToGpio [pin] ;
-    else if (wiringPiMode == WPI_MODE_PHYS)
-      pin = physToGpio [pin] ;
-    else if (wiringPiMode != WPI_MODE_GPIO)
-      return ;
-
-    fSel  = gpioToGPFSEL [pin] ;
-    shift = gpioToShift  [pin] ;
-
-    *(gpio + fSel) = (*(gpio + fSel) & ~(7 << shift)) | ((mode & 0x7) << shift) ;
+  setupCheck("pinModeAlt");
+  if (!isOnBoardPin(pin)) {
+    errno = EINVAL;
+    return;
   }
-*/
+  if (wiringPiMode == WPI_MODE_PINS)
+    pin = pinToGpio[pin];
+  else if (wiringPiMode == WPI_MODE_PHYS)
+    pin = physToGpio[pin];
+  else if (wiringPiMode != WPI_MODE_GPIO)
+    return;
+  if (pin < 0) {
+    errno = EINVAL;
+    return;
+  }
+  switch (OrangePiModel) {
+    case PI_MODEL_5: case PI_MODEL_5B: case PI_MODEL_5_PRO:
+    case PI_MODEL_5_MAX: case PI_MODEL_5_ULTRA: case PI_MODEL_5_PLUS:
+    case PI_MODEL_900: case PI_MODEL_CM5: case PI_MODEL_CM5_TABLET:
+    case PI_MODEL_AI_MAX:
+      /* Same numeric state as getAlt: 0 input, 1 output, raw mux + 1. */
+      if (mode < 0 || mode > 16) {
+        errno = EINVAL;
+        return;
+      }
+      if (mode <= 1)
+        orangepi_set_gpio_mode(pin, mode == 0 ? INPUT : OUTPUT);
+      else
+        orangepi_set_gpio_alt(pin, mode - 1);
+      return;
+    default:
+      errno = ENOTSUP;
+      return;
+  }
 }
 
 
@@ -6751,6 +6730,12 @@ int orangepi_get_gpio_mode(int pin)
 		case PI_MODEL_CM5_TABLET:
 		case PI_MODEL_AI_MAX:
 
+			if (pin < 0 || bank >= 5 || ORANGEPI_PIN_MASK == NULL
+			    || ORANGEPI_PIN_MASK[bank][index] == -1) {
+				errno = EINVAL;
+				return -1;
+			}
+
 			rk3588_bus_ioc_phyaddr = RK3588_BUS_IOC_BASE + (0x20 * bank) + ((index >> 2) << 2);
 			if(bank == 0){
 				if (index >= 12)
@@ -6778,7 +6763,7 @@ int orangepi_get_gpio_mode(int pin)
 				if ( bank == 0 ) {
 					regval = readR(rk3588_pmu1_ioc_phyaddr);
 					mode = (regval >> ((index % 4) << 2)) & 0xf;
-					if(mode == 0x8)
+					if(index >= 12 && mode == 0x8)
 						regval = readR(rk3588_bus_ioc_phyaddr);
 				}
 				else
@@ -8581,6 +8566,42 @@ int orangepi_set_gpio_alt(int pin, int mode)
 	unsigned int index  = pin - (bank << 5);
 	unsigned int phyaddr = 0;
 	int offset = ((index - ((index >> 3) << 3)) << 2);
+
+  switch (OrangePiModel) {
+    case PI_MODEL_5: case PI_MODEL_5B: case PI_MODEL_5_PRO:
+    case PI_MODEL_5_MAX: case PI_MODEL_5_ULTRA: case PI_MODEL_5_PLUS:
+    case PI_MODEL_900: case PI_MODEL_CM5: case PI_MODEL_CM5_TABLET:
+    case PI_MODEL_AI_MAX:
+      /* Raw RK3588 mux (0..15); the public pinModeAlt uses getAlt states. */
+      if (pin < 0 || bank >= 5 || mode < 0 || mode > 15
+          || ORANGEPI_PIN_MASK == NULL || ORANGEPI_PIN_MASK[bank][index] == -1) {
+        errno = EINVAL;
+        return -1;
+      }
+      {
+        unsigned int shift = (index % 4) * 4;
+        unsigned int mask = 0xfU << (shift + 16);
+        unsigned int bus = RK3588_BUS_IOC_BASE + bank * 0x20 + (index / 4) * 4;
+        if (bank == 0) {
+          phyaddr = index < 12
+              ? RK3588_PMU1_IOC_BASE + (index / 4) * 4
+              : RK3588_PMU2_IOC_BASE + ((index - 12) / 4) * 4;
+          if (index >= 12) {
+            /* PMU2 selects modes 0..7 directly; 8 delegates to BUS_IOC. */
+            writeR(mask | ((unsigned int)(mode < 8 ? mode : 8) << shift), phyaddr);
+            writeR(mask | ((unsigned int)(mode < 8 ? 0 : mode) << shift), bus);
+            return 0;
+          }
+        } else {
+          phyaddr = bus;
+        }
+        /* HIWORD mask touches only this contact's four mux bits. */
+        writeR(mask | ((unsigned int)mode << shift), phyaddr);
+        return 0;
+      }
+    default:
+      break;
+  }
 
 	if (bank == 11)
 		phyaddr = sunxi_gpio_info_t.r_gpio_base_addr + ((index >> 3) << 2);
