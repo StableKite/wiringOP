@@ -3125,6 +3125,27 @@ void setPadDrive (int group, int value)
  *	for the gpio readall command (I think)
  *********************************************************************************
  */
+/* Global Rockchip GPIO numbers can exceed the legacy 0..63 wiringPi range.
+ * Preserve registered extension nodes when their numeric ranges overlap. */
+static int isOnBoardPin(int pin)
+{
+  if ((pin & PI_GPIO_MASK) == 0)
+    return 1;
+  if (wiringPiMode != WPI_MODE_GPIO || pin < 0 || pin >= 5 * 32)
+    return 0;
+  switch (OrangePiModel) {
+    case PI_MODEL_5: case PI_MODEL_5B: case PI_MODEL_5_PRO:
+    case PI_MODEL_5_MAX: case PI_MODEL_5_ULTRA: case PI_MODEL_5_PLUS:
+    case PI_MODEL_900: case PI_MODEL_CM5: case PI_MODEL_CM5_TABLET:
+    case PI_MODEL_AI_MAX:
+      return ORANGEPI_PIN_MASK != NULL
+          && ORANGEPI_PIN_MASK[pin / 32][pin % 32] != -1
+          && wiringPiFindNode(pin) == NULL;
+    default:
+      return 0;
+  }
+}
+
 int getAlt (int pin)
 {
 	int alt;
@@ -4444,7 +4465,7 @@ void pinMode (int pin, int mode)
 	if (wiringPiDebug)
 		printf("PinMode: pin:%d,mode:%d\n", pin, mode);
 
-	if ((pin & PI_GPIO_MASK) == 0) {
+	if (isOnBoardPin(pin)){
 		if (wiringPiMode == WPI_MODE_PINS) {
 			pin = pinToGpio[pin];
 		} else if (wiringPiMode == WPI_MODE_PHYS)
@@ -4495,7 +4516,7 @@ void pullUpDnControl (int pin, int pud)
 
   setupCheck ("pullUpDnControl") ;
 
-  if ((pin & PI_GPIO_MASK) == 0)		// On-Board Pin
+  if (isOnBoardPin(pin))		// On-Board Pin
   {
     /**/ if (wiringPiMode == WPI_MODE_PINS)
       pin = pinToGpio [pin] ;
@@ -4534,7 +4555,7 @@ int digitalRead (int pin)
 	int ret;
 	struct wiringPiNodeStruct *node = wiringPiNodes ;
 
-	if ((pin & PI_GPIO_MASK) == 0)
+	if (isOnBoardPin(pin))
 	{
 		if (wiringPiMode == WPI_MODE_GPIO_SYS)	// Sys mode
 		{
@@ -4605,7 +4626,7 @@ void digitalWrite (int pin, int value)
 	struct wiringPiNodeStruct *node = wiringPiNodes ;
 	int ret;
 
-	if ((pin & PI_GPIO_MASK) == 0) 
+	if (isOnBoardPin(pin))
 	{
 		if (wiringPiMode == WPI_MODE_GPIO_SYS)
 		{
@@ -4631,7 +4652,7 @@ void digitalWrite (int pin, int value)
 		}
 		else if (wiringPiMode == WPI_MODE_PHYS)
 			pin = physToGpio[pin];
-		else 
+		else if (wiringPiMode != WPI_MODE_GPIO)
 			return;
 
 		if(-1 == pin)

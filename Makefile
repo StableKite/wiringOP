@@ -3,7 +3,7 @@ DESTDIR ?= /usr
 PREFIX ?= /local
 include Optimized.mk
 
-.PHONY: all static shared install install-shared clean
+.PHONY: all static shared install install-shared check-gpio clean
 all: static
 
 static:
@@ -27,7 +27,13 @@ install-shared: shared
 	$(MAKE) -C wiringPi install-shared DESTDIR='$(DESTDIR)' PREFIX='$(PREFIX)'
 	$(MAKE) -C devLib install-shared DESTDIR='$(DESTDIR)' PREFIX='$(PREFIX)'
 
+# The test uses assertions and ordinary arrays instead of mapped GPIO registers.
+check-gpio:
+	$(CC) -std=gnu11 $(WIRINGOP_LINK_FLAGS) $(WIRINGOP_WARNING_FLAGS) -UNDEBUG -ffunction-sections -fdata-sections -IwiringPi tests/test_gpio_numbering.c -Wl,--gc-sections -pthread -lm -o tests/test_gpio_numbering
+	./tests/test_gpio_numbering
+
 clean:
+	rm -f tests/test_gpio_numbering
 	$(MAKE) -C wiringPi clean
 	$(MAKE) -C devLib clean
 	$(MAKE) -C gpio clean
