@@ -41,7 +41,7 @@ check: check-gpio
 	$(TEST_BUILD_DIR)/test_legacy_api
 	$(CC) $(TEST_CFLAGS) tests/test_soft_signals.c wiringPi/softPwm.c wiringPi/softTone.c wiringPi/softServo.c $(TEST_LDFLAGS) -Wl,--wrap=pthread_create -o $(TEST_BUILD_DIR)/test_soft_signals
 	$(TEST_BUILD_DIR)/test_soft_signals
-	$(CC) $(TEST_CFLAGS) tests/test_peripheral_drivers.c wiringPi/oled.c wiringPi/w25q64.c devLib/lcd.c devLib/lcd128x64.c $(TEST_LDFLAGS) -Wl,--wrap=write -Wl,--wrap=close -o $(TEST_BUILD_DIR)/test_peripheral_drivers
+	$(CC) $(TEST_CFLAGS) tests/test_peripheral_drivers.c wiringPi/oled.c wiringPi/w25q64.c wiringPi/sr595.c devLib/lcd.c devLib/lcd128x64.c $(TEST_LDFLAGS) -Wl,--wrap=write -Wl,--wrap=close -o $(TEST_BUILD_DIR)/test_peripheral_drivers
 	$(TEST_BUILD_DIR)/test_peripheral_drivers
 	$(CC) $(TEST_CFLAGS) tests/test_uart_some.c wiringPi/wiringSerial.c $(TEST_LDFLAGS) -o $(TEST_BUILD_DIR)/test_uart_some
 	$(TEST_BUILD_DIR)/test_uart_some

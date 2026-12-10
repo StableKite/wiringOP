@@ -10,11 +10,22 @@
 #include "w25q64.h"
 #include "lcd.h"
 #include "lcd128x64.h"
+#include "sr595.h"
 
 static int failed_io;
 static int busy;
 static unsigned int fake_ms;
 static unsigned char touched[1024];
+static struct wiringPiNodeStruct extension;
+static int capture_shift, shifted[32], shift_count;
+
+struct wiringPiNodeStruct *wiringPiNewNode(int base, int count)
+{
+  memset(&extension, 0, sizeof(extension));
+  extension.pinBase = base;
+  extension.pinMax = base + count - 1;
+  return &extension;
+}
 
 ssize_t __wrap_write(int fd, const void *data, size_t count)
 {
@@ -44,9 +55,12 @@ void pinMode(int pin, int mode)
 
 void digitalWrite(int pin, int value)
 {
-  (void)value;
   assert(pin >= 0 && pin < 1024);
   touched[pin] = 1;
+  if (capture_shift && pin == 47) {
+    assert(shift_count < 32);
+    shifted[shift_count++] = value;
+  }
 }
 
 void delay(unsigned int ms) { (void)ms; }
@@ -123,6 +137,17 @@ int main(void)
   assert(!W25Q64_erase64Block(0,false));
   failed_io = 0;
   assert(!W25Q64_eraseSector(2048,false));
+  assert(sr595Setup(512, 33, 47, 46, 54) == -1);
+  assert(sr595Setup(512, 32, 47, 46, 54) == 1);
+  capture_shift = 1;
+  extension.digitalWrite(&extension, 512 + 31, HIGH);
+  assert(extension.data3 == (1U << 31) && shift_count == 32);
+  assert(shifted[0] == 1);
+  for (int bit = 1; bit < 32; ++bit) assert(shifted[bit] == 0);
+  shift_count = 0;
+  extension.digitalWrite(&extension, 512 + 31, LOW);
+  assert(extension.data3 == 0 && shift_count == 32);
+  for (int bit = 0; bit < 32; ++bit) assert(shifted[bit] == 0);
   puts("WIRINGOP_PERIPHERAL_DRIVERS_OK");
   return 0;
 }
