@@ -45,11 +45,14 @@ check: check-gpio
 	$(TEST_BUILD_DIR)/test_peripheral_drivers
 	$(CC) $(TEST_CFLAGS) tests/test_uart_some.c wiringPi/wiringSerial.c $(TEST_LDFLAGS) -o $(TEST_BUILD_DIR)/test_uart_some
 	$(TEST_BUILD_DIR)/test_uart_some
+	$(CC) $(TEST_CFLAGS) tests/test_adc_drivers.c wiringPi/ads1115.c wiringPi/mcp3422.c $(TEST_LDFLAGS) -Wl,--wrap=read -Wl,--wrap=clock_gettime -o $(TEST_BUILD_DIR)/test_adc_drivers
+	$(TEST_BUILD_DIR)/test_adc_drivers
 
 clean:
 	rm -f tests/test_gpio_numbering
 	rm -f $(TEST_BUILD_DIR)/test_gpio_numbering $(TEST_BUILD_DIR)/test_legacy_api $(TEST_BUILD_DIR)/test_soft_signals $(TEST_BUILD_DIR)/test_peripheral_drivers
 	rm -f $(TEST_BUILD_DIR)/test_uart_some
+	rm -f $(TEST_BUILD_DIR)/test_adc_drivers
 	$(MAKE) -C wiringPi clean
 	$(MAKE) -C devLib clean
 	$(MAKE) -C gpio clean
