@@ -6118,6 +6118,7 @@ int wiringPiSetupSys (void)
 /*
  * Read register value helper  
  */
+/* MMIO accesses must remain observable with -O3/LTO on every supported SoC. */
 unsigned int readR(unsigned int addr)
 {
 	unsigned int val = 0;
@@ -6140,39 +6141,39 @@ unsigned int readR(unsigned int addr)
 			mmap_seek = (addr - mmap_base);
 
 			if(mmap_base == RK3588_GPIO0_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio0_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio0_base + mmap_seek));
 			else if(mmap_base == RK3588_GPIO1_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio1_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio1_base + mmap_seek));
 			else if(mmap_base == RK3588_GPIO2_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio2_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio2_base + mmap_seek));
 			else if(mmap_base == RK3588_GPIO3_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio3_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio3_base + mmap_seek));
 			else if(mmap_base == RK3588_GPIO4_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio4_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio4_base + mmap_seek));
 			else if(mmap_base == RK3588_PMU1_IOC_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu1_ioc_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu1_ioc_base + mmap_seek));
 			else if(mmap_base == RK3588_BUS_IOC_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.bus_ioc_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.bus_ioc_base + mmap_seek));
 			else if(mmap_base == RK3588_CRU_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.cur_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.cur_base + mmap_seek));
 			else if(mmap_base == RK3588_PMU1CRU_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu1cur_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu1cur_base + mmap_seek));
 			else if(mmap_base == RK3588_PMU2_IOC_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu2_ioc_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu2_ioc_base + mmap_seek));
 			else if(mmap_base == RK3588_VCCIO1_4_IOC_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio1_4_ioc_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio1_4_ioc_base + mmap_seek));
 			else if(mmap_base == RK3588_VCCIO3_5_IOC_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio3_5_ioc_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio3_5_ioc_base + mmap_seek));
 			else if(mmap_base == RK3588_VCCIO6_IOC_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio6_ioc_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio6_ioc_base + mmap_seek));
 			else if(mmap_base == RK3588_PWM0_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm0_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm0_base + mmap_seek));
 			else if(mmap_base == RK3588_PWM1_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm1_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm1_base + mmap_seek));
 			else if(mmap_base == RK3588_PWM2_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm2_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm2_base + mmap_seek));
 			else if(mmap_base == RK3588_PWM3_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm3_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm3_base + mmap_seek));
 			if (wiringPiDebug)
 				printf("read %#x from [%#x]\n",val,addr);
 
@@ -6187,19 +6188,19 @@ unsigned int readR(unsigned int addr)
 			mmap_seek = (addr - mmap_base);
 
 			if(mmap_base == RK3399_CRU_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3399_soc_info_t.cru_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.cru_base + mmap_seek));
 			else if(mmap_base == RK3399_GRF_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3399_soc_info_t.grf_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.grf_base + mmap_seek));
 			else if(mmap_base == RK3399_GPIO2_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio2_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio2_base + mmap_seek));
 			else if(mmap_base == RK3399_GPIO1_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio1_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio1_base + mmap_seek));
 			else if(mmap_base == RK3399_PMUCRU_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3399_soc_info_t.pmucru_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.pmucru_base + mmap_seek));
 			else if(mmap_base == RK3399_PMUGRF_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3399_soc_info_t.pmugrf_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.pmugrf_base + mmap_seek));
 			else if(mmap_base == RK3399_GPIO4_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio4_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio4_base + mmap_seek));
 
 			return val;
 
@@ -6211,13 +6212,13 @@ unsigned int readR(unsigned int addr)
 			mmap_seek = (addr - mmap_base);
 
 			if(mmap_base == RK3328_CRU_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3328_soc_info_t.cru_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3328_soc_info_t.cru_base + mmap_seek));
 			else if(mmap_base == RK3328_GRF_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3328_soc_info_t.grf_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3328_soc_info_t.grf_base + mmap_seek));
 			else if(mmap_base == RK3328_GPIO2_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3328_soc_info_t.gpio2_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3328_soc_info_t.gpio2_base + mmap_seek));
 			else if(mmap_base == RK3328_GPIO3_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3328_soc_info_t.gpio3_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3328_soc_info_t.gpio3_base + mmap_seek));
 
 			return val;
 
@@ -6230,27 +6231,27 @@ unsigned int readR(unsigned int addr)
 			mmap_seek = (addr - mmap_base);
 
 			if(mmap_base == RK3566_GPIO0_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio0_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio0_base + mmap_seek));
 			else if(mmap_base == RK3566_GPIO1_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio1_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio1_base + mmap_seek));
 			else if(mmap_base == RK3566_GPIO2_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio2_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio2_base + mmap_seek));
 			else if(mmap_base == RK3566_GPIO3_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio3_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio3_base + mmap_seek));
 			else if(mmap_base == RK3566_GPIO4_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio4_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio4_base + mmap_seek));
 			else if(mmap_base == RK3566_PMU_GRF_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.pmu_grf_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.pmu_grf_base + mmap_seek));
 			else if(mmap_base == RK3566_SYS_GRF_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.sys_grf_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.sys_grf_base + mmap_seek));
 			else if(mmap_base == RK3566_CRU_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.cru_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.cru_base + mmap_seek));
 			else if(mmap_base == RK3566_PMU_CRU_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.pmu_cru_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.pmu_cru_base + mmap_seek));
 			else if(mmap_base == RK3566_PWM2_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.pwm2_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.pwm2_base + mmap_seek));
 			else if(mmap_base == RK3566_PWM3_BASE)
-				val = *((unsigned int *)((unsigned char *)rk3566_soc_info_t.pwm3_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.pwm3_base + mmap_seek));
 
 			if (wiringPiDebug)
 				printf("read %#x from [%#x]\n",val,addr);
@@ -6285,37 +6286,37 @@ unsigned int readR(unsigned int addr)
 
 			// gpio
 			if(mmap_base == A310B_GPIO_BASE_GROUP0)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group0 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group0 + mmap_seek));
 			else if(mmap_base == A310B_GPIO_BASE_GROUP1)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group1 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group1 + mmap_seek));
 			else if(mmap_base == A310B_GPIO_BASE_GROUP2)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group2 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group2 + mmap_seek));
 			else if(mmap_base == A310B_GPIO_BASE_GROUP3)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group3 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group3 + mmap_seek));
 			else if(mmap_base == A310B_GPIO_BASE_GROUP4)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group4 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group4 + mmap_seek));
 			else if(mmap_base == 0x160000)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group5 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group5 + mmap_seek));
 			else if(mmap_base == 0x150000)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group7 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group7 + mmap_seek));
 			// iomux
 			else if(mmap_base == A310B_IOMUX_BASE_GROUP0)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group0 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group0 + mmap_seek));
 			else if(mmap_base == A310B_IOMUX_BASE_GROUP1)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group1 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group1 + mmap_seek));
 			else if(mmap_base == A310B_IOMUX_BASE_GROUP2)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group2 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group2 + mmap_seek));
 			else if(mmap_base == A310B_IOMUX_BASE_GROUP3)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group3 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group3 + mmap_seek));
 			else if(mmap_base == A310B_IOMUX_BASE_GROUP4)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group4 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group4 + mmap_seek));
 			else if(mmap_base == 0x1d0000)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group5 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group5 + mmap_seek));
 			else if(mmap_base == 0x140000)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group7 + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group7 + mmap_seek));
 			// pwm
 			else if(mmap_base == A310B_PWM_BASE)
-				val = *((unsigned int *) ((unsigned char *)a310b_gpio_info_t.pwm_base + mmap_seek));
+				val = *((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.pwm_base + mmap_seek));
 			else
 				printf("readR: mmap_base %x is error!\n", mmap_base);
 
@@ -6328,23 +6329,23 @@ unsigned int readR(unsigned int addr)
 			mmap_seek = (addr & MAP_MASK);
 
 			if(mmap_base == A310P_GPIO_BASE_GROUP0)
-				val = *((unsigned int *) (a310p_gpio_info_t.gpio_base_group0 + mmap_seek));
+				val = *((volatile unsigned int *) (a310p_gpio_info_t.gpio_base_group0 + mmap_seek));
 			else if(mmap_base == A310P_GPIO_BASE_GROUP1)
-				val = *((unsigned int *) (a310p_gpio_info_t.gpio_base_group1 + mmap_seek));
+				val = *((volatile unsigned int *) (a310p_gpio_info_t.gpio_base_group1 + mmap_seek));
 			else if(mmap_base == A310P_GPIO_BASE_GROUP4)
-				val = *((unsigned int *) (a310p_gpio_info_t.gpio_base_group4 + mmap_seek));
+				val = *((volatile unsigned int *) (a310p_gpio_info_t.gpio_base_group4 + mmap_seek));
 			else if(mmap_base == A310P_GPIO_BASE_GROUP5)
-				val = *((unsigned int *) (a310p_gpio_info_t.gpio_base_group5 + mmap_seek));
+				val = *((volatile unsigned int *) (a310p_gpio_info_t.gpio_base_group5 + mmap_seek));
 			else if(mmap_base == A310P_IOMUX_BASE_GROUP0)
-				val = *((unsigned int *) (a310p_gpio_info_t.iomux_base_group0 + mmap_seek));
+				val = *((volatile unsigned int *) (a310p_gpio_info_t.iomux_base_group0 + mmap_seek));
 			else if(mmap_base == A310P_IOMUX_BASE_GROUP1)
-				val = *((unsigned int *) (a310p_gpio_info_t.iomux_base_group1 + mmap_seek));
+				val = *((volatile unsigned int *) (a310p_gpio_info_t.iomux_base_group1 + mmap_seek));
 			else if(mmap_base == A310P_IOMUX_BASE_GROUP4)
-				val = *((unsigned int *) (a310p_gpio_info_t.iomux_base_group4 + mmap_seek));
+				val = *((volatile unsigned int *) (a310p_gpio_info_t.iomux_base_group4 + mmap_seek));
 			else if(mmap_base == A310P_IOMUX_BASE_GROUP5)
-				val = *((unsigned int *) (a310p_gpio_info_t.iomux_base_group5 + mmap_seek));
+				val = *((volatile unsigned int *) (a310p_gpio_info_t.iomux_base_group5 + mmap_seek));
 			else if(mmap_base == A310P_PWM_BASE)
-                val = *((unsigned int *)(a310p_gpio_info_t.pwm_base + mmap_seek));
+                val = *((volatile unsigned int *)(a310p_gpio_info_t.pwm_base + mmap_seek));
 			else
 				printf("readR: mmap_base %x is error ", mmap_base);
 
@@ -6356,7 +6357,7 @@ unsigned int readR(unsigned int addr)
 
 			mmap_base = (addr & 0xfffff000);
 			mmap_seek = (addr - mmap_base);
-			val = *((unsigned int *)((unsigned char *)jh7110_soc_info_t.sys_iomux_base + mmap_seek));
+			val = *((volatile unsigned int *)((unsigned char *)jh7110_soc_info_t.sys_iomux_base + mmap_seek));
 			return val;
 
 			break;
@@ -6365,9 +6366,9 @@ unsigned int readR(unsigned int addr)
 			mmap_base = (addr & 0xfffff000);
 			mmap_seek = (addr - mmap_base);
 			if(mmap_base == KYX1_GPIO_BASE)
-				val = *((unsigned int *)((unsigned char *)kyx1_soc_info_t.gpio_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)kyx1_soc_info_t.gpio_base + mmap_seek));
 			else if(mmap_base == KYX1_IOMUX_BASE)
-				val = *((unsigned int *)((unsigned char *)kyx1_soc_info_t.iomux_base + mmap_seek));
+				val = *((volatile unsigned int *)((unsigned char *)kyx1_soc_info_t.iomux_base + mmap_seek));
 			return val;
 
 			break;
@@ -6422,39 +6423,39 @@ void writeR(unsigned int val, unsigned int addr)
 			mmap_seek = (addr - mmap_base);
 
 			if(mmap_base == RK3588_GPIO0_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio0_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio0_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_GPIO1_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio1_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio1_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_GPIO2_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio2_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio2_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_GPIO3_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio3_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio3_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_GPIO4_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio4_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.gpio4_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_PMU1_IOC_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu1_ioc_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu1_ioc_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_BUS_IOC_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.bus_ioc_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.bus_ioc_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_CRU_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.cur_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.cur_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_PMU1CRU_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu1cur_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu1cur_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_PMU2_IOC_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu2_ioc_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pmu2_ioc_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_VCCIO1_4_IOC_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio1_4_ioc_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio1_4_ioc_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_VCCIO3_5_IOC_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio3_5_ioc_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio3_5_ioc_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_VCCIO6_IOC_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio6_ioc_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.vccio6_ioc_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_PWM0_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm0_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm0_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_PWM1_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm1_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm1_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_PWM2_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm2_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm2_base + mmap_seek)) = val;
 			else if(mmap_base == RK3588_PWM3_BASE)
-				*((unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm3_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3588_soc_info_t.pwm3_base + mmap_seek)) = val;
 
 			if (wiringPiDebug)
 				printf("write %#x to [%#x]\n",val,addr);
@@ -6468,19 +6469,19 @@ void writeR(unsigned int val, unsigned int addr)
 			mmap_seek = (addr - mmap_base);
 
 			if(mmap_base == RK3399_CRU_BASE) 
-				*((unsigned int *)((unsigned char *)rk3399_soc_info_t.cru_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.cru_base + mmap_seek)) = val;
 			else if(mmap_base == RK3399_GRF_BASE)
-				*((unsigned int *)((unsigned char *)rk3399_soc_info_t.grf_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.grf_base + mmap_seek)) = val;
 			else if(mmap_base == RK3399_GPIO2_BASE)
-				*((unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio2_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio2_base + mmap_seek)) = val;
 			else if(mmap_base == RK3399_GPIO1_BASE)
-				*((unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio1_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio1_base + mmap_seek)) = val;
 			else if(mmap_base == RK3399_PMUCRU_BASE)
-				*((unsigned int *)((unsigned char *)rk3399_soc_info_t.pmucru_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.pmucru_base + mmap_seek)) = val;
 			else if(mmap_base == RK3399_PMUGRF_BASE)
-				*((unsigned int *)((unsigned char *)rk3399_soc_info_t.pmugrf_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.pmugrf_base + mmap_seek)) = val;
 			else if(mmap_base == RK3399_GPIO4_BASE)
-				*((unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio4_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3399_soc_info_t.gpio4_base + mmap_seek)) = val;
 
 			break;
 
@@ -6489,13 +6490,13 @@ void writeR(unsigned int val, unsigned int addr)
 			mmap_base = (addr & (~0xfff));
 			mmap_seek = (addr - mmap_base);
 			if(mmap_base == RK3328_CRU_BASE)
-				*((unsigned int *)((unsigned char *)rk3328_soc_info_t.cru_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3328_soc_info_t.cru_base + mmap_seek)) = val;
 			else if(mmap_base == RK3328_GRF_BASE)
-				*((unsigned int *)((unsigned char *)rk3328_soc_info_t.grf_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3328_soc_info_t.grf_base + mmap_seek)) = val;
 			else if(mmap_base == RK3328_GPIO2_BASE)
-				*((unsigned int *)((unsigned char *)rk3328_soc_info_t.gpio2_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3328_soc_info_t.gpio2_base + mmap_seek)) = val;
 			else if(mmap_base == RK3328_GPIO3_BASE)
-				*((unsigned int *)((unsigned char *)rk3328_soc_info_t.gpio3_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3328_soc_info_t.gpio3_base + mmap_seek)) = val;
 
 			break;
 
@@ -6506,27 +6507,27 @@ void writeR(unsigned int val, unsigned int addr)
 			mmap_seek = (addr - mmap_base);
 
 			if(mmap_base == RK3566_GPIO0_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio0_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio0_base + mmap_seek)) = val;
 			else if(mmap_base == RK3566_GPIO1_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio1_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio1_base + mmap_seek)) = val;
 			else if(mmap_base == RK3566_GPIO2_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio2_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio2_base + mmap_seek)) = val;
 			else if(mmap_base == RK3566_GPIO3_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio3_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio3_base + mmap_seek)) = val;
 			else if(mmap_base == RK3566_GPIO4_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio4_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.gpio4_base + mmap_seek)) = val;
 			else if(mmap_base == RK3566_PMU_GRF_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.pmu_grf_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.pmu_grf_base + mmap_seek)) = val;
 			else if(mmap_base == RK3566_SYS_GRF_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.sys_grf_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.sys_grf_base + mmap_seek)) = val;
 			else if(mmap_base == RK3566_CRU_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.cru_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.cru_base + mmap_seek)) = val;
 			else if(mmap_base == RK3566_PMU_CRU_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.pmu_cru_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.pmu_cru_base + mmap_seek)) = val;
 			else if(mmap_base == RK3566_PWM2_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.pwm2_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.pwm2_base + mmap_seek)) = val;
 			else if(mmap_base == RK3566_PWM3_BASE)
-				*((unsigned int *)((unsigned char *)rk3566_soc_info_t.pwm3_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)rk3566_soc_info_t.pwm3_base + mmap_seek)) = val;
 
 			if (wiringPiDebug)
 				printf("write %#x to [%#x]\n",val,addr);
@@ -6558,37 +6559,37 @@ void writeR(unsigned int val, unsigned int addr)
 
 			// gpio
 			if(mmap_base == A310B_GPIO_BASE_GROUP0)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group0 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group0 + mmap_seek)) = val;
 			else if(mmap_base == A310B_GPIO_BASE_GROUP1)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group1 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group1 + mmap_seek)) = val;
 			else if(mmap_base == A310B_GPIO_BASE_GROUP2)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group2 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group2 + mmap_seek)) = val;
 			else if(mmap_base == A310B_GPIO_BASE_GROUP3)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group3 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group3 + mmap_seek)) = val;
 			else if(mmap_base == A310B_GPIO_BASE_GROUP4)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group4 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group4 + mmap_seek)) = val;
 			else if(mmap_base == 0x160000)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group5 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group5 + mmap_seek)) = val;
 			else if(mmap_base == 0x150000)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group7 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.gpio_base_group7 + mmap_seek)) = val;
 			// iomux
 			else if(mmap_base == A310B_IOMUX_BASE_GROUP0)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group0 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group0 + mmap_seek)) = val;
 			else if(mmap_base == A310B_IOMUX_BASE_GROUP1)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group1 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group1 + mmap_seek)) = val;
 			else if(mmap_base == A310B_IOMUX_BASE_GROUP2)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group2 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group2 + mmap_seek)) = val;
 			else if(mmap_base == A310B_IOMUX_BASE_GROUP3)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group3 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group3 + mmap_seek)) = val;
 			else if(mmap_base == A310B_IOMUX_BASE_GROUP4)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group4 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group4 + mmap_seek)) = val;
 			else if(mmap_base == 0x1d0000)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group5 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group5 + mmap_seek)) = val;
 			else if(mmap_base == 0x140000)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group7 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.iomux_base_group7 + mmap_seek)) = val;
 			// pwm
 			else if(mmap_base == A310B_PWM_BASE)
-				*((unsigned int *) ((unsigned char *)a310b_gpio_info_t.pwm_base + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310b_gpio_info_t.pwm_base + mmap_seek)) = val;
 			else
 				printf("writeR: mmap_base %x is error!\n", mmap_base);
 
@@ -6598,25 +6599,25 @@ void writeR(unsigned int val, unsigned int addr)
 			mmap_base = (addr & 0xfffff000);
 			mmap_seek = (addr & MAP_MASK);
 			if(mmap_base == A310P_GPIO_BASE_GROUP0)
-				*((unsigned int *) ((unsigned char *)a310p_gpio_info_t.gpio_base_group0 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310p_gpio_info_t.gpio_base_group0 + mmap_seek)) = val;
 			else if(mmap_base == A310P_GPIO_BASE_GROUP1)
-				*((unsigned int *) ((unsigned char *)a310p_gpio_info_t.gpio_base_group1 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310p_gpio_info_t.gpio_base_group1 + mmap_seek)) = val;
 			else if(mmap_base == A310P_GPIO_BASE_GROUP4)
-				*((unsigned int *) ((unsigned char *)a310p_gpio_info_t.gpio_base_group4 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310p_gpio_info_t.gpio_base_group4 + mmap_seek)) = val;
 			else if(mmap_base == A310P_GPIO_BASE_GROUP5)
-				*((unsigned int *) ((unsigned char *)a310p_gpio_info_t.gpio_base_group5 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310p_gpio_info_t.gpio_base_group5 + mmap_seek)) = val;
 			// iomux
 			else if(mmap_base == A310P_IOMUX_BASE_GROUP0)
-				*((unsigned int *) ((unsigned char *)a310p_gpio_info_t.iomux_base_group0 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310p_gpio_info_t.iomux_base_group0 + mmap_seek)) = val;
 			else if(mmap_base == A310P_IOMUX_BASE_GROUP1)
-				*((unsigned int *) ((unsigned char *)a310p_gpio_info_t.iomux_base_group1 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310p_gpio_info_t.iomux_base_group1 + mmap_seek)) = val;
 			else if(mmap_base == A310P_IOMUX_BASE_GROUP4)
-				*((unsigned int *) ((unsigned char *)a310p_gpio_info_t.iomux_base_group4 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310p_gpio_info_t.iomux_base_group4 + mmap_seek)) = val;
 			else if(mmap_base == A310P_IOMUX_BASE_GROUP5)
-				*((unsigned int *) ((unsigned char *)a310p_gpio_info_t.iomux_base_group5 + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310p_gpio_info_t.iomux_base_group5 + mmap_seek)) = val;
 			// pwm
 			else if(mmap_base == A310P_PWM_BASE)
-				*((unsigned int *) ((unsigned char *)a310p_gpio_info_t.pwm_base + mmap_seek)) = val;
+				*((volatile unsigned int *) ((unsigned char *)a310p_gpio_info_t.pwm_base + mmap_seek)) = val;
 			else
 				printf("writeR: mmap_base %x is error!\n", mmap_base);
 
@@ -6626,7 +6627,7 @@ void writeR(unsigned int val, unsigned int addr)
 
 			mmap_base = (addr & 0xfffff000);
 			mmap_seek = (addr - mmap_base);
-			*((unsigned int *)((unsigned char *)jh7110_soc_info_t.sys_iomux_base + mmap_seek)) = val;
+			*((volatile unsigned int *)((unsigned char *)jh7110_soc_info_t.sys_iomux_base + mmap_seek)) = val;
 			break;
 
 		case PI_MODEL_RV2:
@@ -6634,9 +6635,9 @@ void writeR(unsigned int val, unsigned int addr)
 			mmap_base = (addr & 0xfffff000);
 			mmap_seek = (addr - mmap_base);
 			if(mmap_base == KYX1_GPIO_BASE)
-				*((unsigned int *)((unsigned char *)kyx1_soc_info_t.gpio_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)kyx1_soc_info_t.gpio_base + mmap_seek)) = val;
 			else if(mmap_base == KYX1_IOMUX_BASE)
-				*((unsigned int *)((unsigned char *)kyx1_soc_info_t.iomux_base + mmap_seek)) = val;
+				*((volatile unsigned int *)((unsigned char *)kyx1_soc_info_t.iomux_base + mmap_seek)) = val;
 			break;
 
 		default:

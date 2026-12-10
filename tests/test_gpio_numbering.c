@@ -1,6 +1,7 @@
 /* Exercise the actual dispatch and MMIO code using ordinary memory only. */
 #include <assert.h>
 #include <stdint.h>
+#include <signal.h>
 #include <string.h>
 #include "../wiringPi/wiringPi.c"
 
@@ -13,6 +14,33 @@ static uint32_t pmu1_ioc[BLOCK_SIZE / sizeof(uint32_t)];
 static uint32_t pmu2_ioc[BLOCK_SIZE / sizeof(uint32_t)];
 static uint32_t pmu_clocks[BLOCK_SIZE / sizeof(uint32_t)];
 static int extension_value;
+static volatile sig_atomic_t changing_register;
+
+static void update_register(int signum)
+{
+  (void)signum;
+  if (changing_register != 0)
+    _exit(99); /* An optimizer-hoisted read must fail instead of hanging. */
+  changing_register = 1;
+  alarm(1);
+}
+
+static void check_volatile_mmio(void)
+{
+  uint32_t *saved = rk3588_soc_info_t.gpio1_base;
+  struct sigaction action = {0}, previous;
+  action.sa_handler = update_register;
+  assert(sigemptyset(&action.sa_mask) == 0);
+  assert(sigaction(SIGALRM, &action, &previous) == 0);
+  changing_register = 0;
+  rk3588_soc_info_t.gpio1_base = (uint32_t *)&changing_register;
+  alarm(1);
+  while (readR(RK3588_GPIO1_BASE) == 0) { }
+  alarm(0);
+  assert(changing_register == 1);
+  rk3588_soc_info_t.gpio1_base = saved;
+  assert(sigaction(SIGALRM, &previous, NULL) == 0);
+}
 
 static void extension_write(struct wiringPiNodeStruct *node, int pin, int value)
 {
@@ -125,6 +153,7 @@ int main(void)
   assert(orangepi_set_gpio_alt(47, 16) == -1);
   assert(getAlt(-1) == -1);
   assert(getAlt(160) == -1);
+  check_volatile_mmio();
 
   wiringPiMode = WPI_MODE_UNINITIALISED;
   bank1[0] = 0x20;
