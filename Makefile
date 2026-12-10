@@ -3,7 +3,7 @@ DESTDIR ?= /usr
 PREFIX ?= /local
 include Optimized.mk
 
-.PHONY: all static shared install install-shared check-gpio clean
+.PHONY: all static shared install install-shared check check-gpio clean
 all: static
 
 static:
@@ -27,13 +27,29 @@ install-shared: shared
 	$(MAKE) -C wiringPi install-shared DESTDIR='$(DESTDIR)' PREFIX='$(PREFIX)'
 	$(MAKE) -C devLib install-shared DESTDIR='$(DESTDIR)' PREFIX='$(PREFIX)'
 
-# The test uses assertions and ordinary arrays instead of mapped GPIO registers.
+# Tests use assertions, memory register models and fake SPI/GPIO, never hardware.
+TEST_BUILD_DIR ?= .test-build
+TEST_CFLAGS = -std=gnu11 -D_GNU_SOURCE -D_DEFAULT_SOURCE $(WIRINGOP_LINK_FLAGS) $(WIRINGOP_WARNING_FLAGS) -UNDEBUG -ffunction-sections -fdata-sections -IwiringPi -IdevLib
+TEST_LDFLAGS = -Wl,--gc-sections -pthread -lm
 check-gpio:
-	$(CC) -std=gnu11 $(WIRINGOP_LINK_FLAGS) $(WIRINGOP_WARNING_FLAGS) -UNDEBUG -ffunction-sections -fdata-sections -IwiringPi tests/test_gpio_numbering.c -Wl,--gc-sections -pthread -lm -o tests/test_gpio_numbering
-	./tests/test_gpio_numbering
+	mkdir -p $(TEST_BUILD_DIR)
+	$(CC) $(TEST_CFLAGS) tests/test_gpio_numbering.c $(TEST_LDFLAGS) -o $(TEST_BUILD_DIR)/test_gpio_numbering
+	$(TEST_BUILD_DIR)/test_gpio_numbering
+
+check: check-gpio
+	$(CC) $(TEST_CFLAGS) tests/test_legacy_api.c $(TEST_LDFLAGS) -o $(TEST_BUILD_DIR)/test_legacy_api
+	$(TEST_BUILD_DIR)/test_legacy_api
+	$(CC) $(TEST_CFLAGS) tests/test_soft_signals.c wiringPi/softPwm.c wiringPi/softTone.c wiringPi/softServo.c $(TEST_LDFLAGS) -Wl,--wrap=pthread_create -o $(TEST_BUILD_DIR)/test_soft_signals
+	$(TEST_BUILD_DIR)/test_soft_signals
+	$(CC) $(TEST_CFLAGS) tests/test_peripheral_drivers.c wiringPi/oled.c wiringPi/w25q64.c devLib/lcd.c devLib/lcd128x64.c $(TEST_LDFLAGS) -Wl,--wrap=write -Wl,--wrap=close -o $(TEST_BUILD_DIR)/test_peripheral_drivers
+	$(TEST_BUILD_DIR)/test_peripheral_drivers
+	$(CC) $(TEST_CFLAGS) tests/test_uart_some.c wiringPi/wiringSerial.c $(TEST_LDFLAGS) -o $(TEST_BUILD_DIR)/test_uart_some
+	$(TEST_BUILD_DIR)/test_uart_some
 
 clean:
 	rm -f tests/test_gpio_numbering
+	rm -f $(TEST_BUILD_DIR)/test_gpio_numbering $(TEST_BUILD_DIR)/test_legacy_api $(TEST_BUILD_DIR)/test_soft_signals $(TEST_BUILD_DIR)/test_peripheral_drivers
+	rm -f $(TEST_BUILD_DIR)/test_uart_some
 	$(MAKE) -C wiringPi clean
 	$(MAKE) -C devLib clean
 	$(MAKE) -C gpio clean

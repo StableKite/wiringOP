@@ -28,6 +28,7 @@
  */
 
 #include <stdio.h>
+#include <errno.h>
 #include <stdint.h>
 
 #include "wiringPi.h"
@@ -85,6 +86,7 @@ static void myDigitalWrite (struct wiringPiNodeStruct *node, int pin, int value)
 int sr595Setup (const int pinBase, const int numPins,
 	const int dataPin, const int clockPin, const int latchPin) 
 {
+  if (numPins <= 0 || numPins > 32) { errno = EINVAL; return -1; }
   struct wiringPiNodeStruct *node ;
 
   node = wiringPiNewNode (pinBase, numPins) ;

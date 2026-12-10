@@ -233,6 +233,10 @@ extern void           serialContextClose      (serialContext *context) ;
 extern int            serialContextGetFd      (const serialContext *context) ;
 extern ssize_t        serialContextRead       (serialContext *context, void *buffer, const size_t count,
                                                const int timeoutMs, const int interByteTimeoutMs) ;
+/* Return the first available block. Pending cancellation is consumed by this
+ * operation, not discarded at entry; suitable for delimiter-read loops. */
+extern ssize_t        serialContextReadSome   (serialContext *context, void *buffer, const size_t count,
+                                               const int timeoutMs) ;
 extern ssize_t        serialContextWrite      (serialContext *context, const void *buffer, const size_t count,
                                                const int timeoutMs) ;
 extern int            serialContextCancelRead (serialContext *context) ;

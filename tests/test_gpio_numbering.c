@@ -66,7 +66,6 @@ int main(void)
   rk3588_soc_info_t.pmu1_ioc_base = pmu1_ioc;
   rk3588_soc_info_t.pmu2_ioc_base = pmu2_ioc;
   rk3588_soc_info_t.pmu1cur_base = pmu_clocks;
-  gpio = bank1;
   wiringPiSetuped = TRUE;
 
   check_write(WPI_MODE_PINS, 15);

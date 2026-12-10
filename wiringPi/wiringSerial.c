@@ -1113,6 +1113,32 @@ ssize_t serialContextRead (serialContext *context, void *buffer, const size_t co
   }return(ssize_t)total;
 }
 
+ssize_t serialContextReadSome(serialContext *context, void *buffer, const size_t count, const int timeoutMs)
+{
+  int64_t deadline;
+  if (context == NULL || (buffer == NULL && count != 0) || timeoutMs < -1) {
+    errno = EINVAL;
+    return -1;
+  }
+  if (count == 0)
+    return 0;
+  deadline = timeoutMs < 0 ? 0 : serialMonotonicMs() + timeoutMs;
+  for (;;) {
+    int ready = serialContextPoll(context, context->cancelRead[0], POLLIN, timeoutMs, deadline);
+    if (ready <= 0)
+      return ready;
+    if (ready == 2) {
+      serialPipeDrain(context->cancelRead[0]);
+      return 0;
+    }
+    ssize_t result = read(context->fd, buffer, count);
+    if (result >= 0)
+      return result;
+    if (errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK)
+      return -1;
+  }
+}
+
 ssize_t serialContextWrite (serialContext *context, const void *buffer, const size_t count,
                             const int timeoutMs)
 {

@@ -55,6 +55,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdint.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <ctype.h>
 #include <poll.h>
@@ -670,7 +671,6 @@ static          int wiringPiSysSetuped = FALSE ;
 
 // Locals to hold pointers to the hardware
 
-static volatile unsigned int *gpio ;
 static volatile unsigned int *pwm __attribute__((unused)) ;
 static volatile unsigned int *clk ;
 static volatile unsigned int *pads ;
@@ -2704,30 +2704,18 @@ static uint8_t gpioToShift [] __attribute__((unused)) =
 // gpioToGPSET:
 //	(Word) offset to the GPIO Set registers for each GPIO pin
 
-static uint8_t gpioToGPSET [] =
-{
-   7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
-   8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
-} ;
+
 
 // gpioToGPCLR:
 //	(Word) offset to the GPIO Clear registers for each GPIO pin
 
-static uint8_t gpioToGPCLR [] =
-{
-  10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,
-  11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,
-} ;
+
 
 
 // gpioToGPLEV:
 //	(Word) offset to the GPIO Input level registers for each GPIO pin
 
-static uint8_t gpioToGPLEV [] =
-{
-  13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,
-  14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,
-} ;
+
 
 
 #ifdef notYetReady
@@ -3075,7 +3063,8 @@ void piBoardId (int * model)
 
 int wpiPinToGpio (int wpiPin)
 {
-  return pinToGpio [wpiPin & 63] ;
+  if (pinToGpio == NULL || wpiPin < 0 || wpiPin >= 64) { errno = EINVAL; return -1; }
+  return pinToGpio[wpiPin];
 }
 
 
@@ -3088,7 +3077,8 @@ int wpiPinToGpio (int wpiPin)
 
 int physPinToGpio (int physPin)
 {
-  return physToGpio [physPin & 63] ;
+  if (physToGpio == NULL || physPin < 0 || physPin >= 64) { errno = EINVAL; return -1; }
+  return physToGpio[physPin];
 }
 
 
@@ -3100,6 +3090,7 @@ int physPinToGpio (int physPin)
 
 void setPadDrive (int group, int value)
 {
+  if (pads == NULL) { errno = ENOTSUP; return; }
   uint32_t wrVal ;
 
   if ((wiringPiMode == WPI_MODE_PINS) || (wiringPiMode == WPI_MODE_PHYS) || (wiringPiMode == WPI_MODE_GPIO))
@@ -3127,6 +3118,12 @@ void setPadDrive (int group, int value)
  */
 /* Global Rockchip GPIO numbers can exceed the legacy 0..63 wiringPi range.
  * Preserve registered extension nodes when their numeric ranges overlap. */
+/* Legacy PiFace mode aliases 0..15 to the registered extension. */
+static int piFacePin(int pin)
+{
+  return wiringPiMode == WPI_MODE_PIFACE && pin >= 0 && pin < 16 ? pin + 200 : pin;
+}
+
 static int isOnBoardPin(int pin)
 {
   if ((pin & PI_GPIO_MASK) == 0)
@@ -4208,7 +4205,8 @@ void pwmSetMode(int pin,int mode)
 
 void pwmSetRange(int pin,unsigned int range)
 {
-	if ((pin & PI_GPIO_MASK) == 0) {
+  if (!isOnBoardPin(pin)) { errno = EINVAL; return; }
+	if (isOnBoardPin(pin)) {
 		if (wiringPiMode == WPI_MODE_PINS)
 			pin = pinToGpio[pin];
 		else if (wiringPiMode == WPI_MODE_PHYS)
@@ -4236,7 +4234,8 @@ void pwmSetRange(int pin,unsigned int range)
 
 void pwmSetClock(int pin,int divisor)
 {
-	if ((pin & PI_GPIO_MASK) == 0) {
+  if (!isOnBoardPin(pin)) { errno = EINVAL; return; }
+	if (isOnBoardPin(pin)) {
 		if (wiringPiMode == WPI_MODE_PINS)
 			pin = pinToGpio[pin];
 		else if (wiringPiMode == WPI_MODE_PHYS)
@@ -4263,6 +4262,8 @@ void pwmSetClock(int pin,int divisor)
 
 void gpioClockSet (int pin, int freq)
 {
+  if (freq <= 0) { errno = EINVAL; return; }
+  if (clk == NULL) { errno = ENOTSUP; return; }
   int divi, divr, divf ;
 
   pin &= 63 ;
@@ -4438,6 +4439,7 @@ void pinModeAlt (int pin, int mode)
 void pinMode (int pin, int mode)
 {
 	struct wiringPiNodeStruct *node = wiringPiNodes ;
+  pin = piFacePin(pin);
 
 	setupCheck ("pinMode") ;
 
@@ -4492,6 +4494,7 @@ void pinMode (int pin, int mode)
 void pullUpDnControl (int pin, int pud)
 {
   struct wiringPiNodeStruct *node = wiringPiNodes ;
+  pin = piFacePin(pin);
 
   setupCheck ("pullUpDnControl") ;
 
@@ -4533,6 +4536,7 @@ int digitalRead (int pin)
 	char c ;
 	int ret;
 	struct wiringPiNodeStruct *node = wiringPiNodes ;
+  pin = piFacePin(pin);
 
 	if (isOnBoardPin(pin))
 	{
@@ -4574,25 +4578,20 @@ int digitalRead (int pin)
 }
 
 
-/*
- * digitalRead8:
- *	Read 8-bits (a byte) from given start pin.
- *********************************************************************************
-
-unsigned int digitalRead8 (int pin)
+/* Read eight consecutive pins in the currently selected numbering scheme.
+ * Bit zero corresponds to pin; operations are ordered, not atomic. */
+unsigned int digitalRead8(int pin)
 {
-  struct wiringPiNodeStruct *node = wiringPiNodes ;
-
-  if ((pin & PI_GPIO_MASK) == 0)		// On-Board Pin
-    return 0 ;
-  else
-  {
-    if ((node = wiringPiFindNode (pin)) == NULL)
-      return LOW ;
-    return node->digitalRead8 (node, pin) ;
+  unsigned int value = 0;
+  if (pin < 0 || pin > INT_MAX - 7) {
+    errno = EINVAL;
+    return 0;
   }
+  for (int bit = 0; bit < 8; ++bit)
+    if (digitalRead(pin + bit) > 0)
+      value |= 1U << bit;
+  return value;
 }
- */
 
 
 /*
@@ -4603,6 +4602,7 @@ unsigned int digitalRead8 (int pin)
 void digitalWrite (int pin, int value)
 {
 	struct wiringPiNodeStruct *node = wiringPiNodes ;
+  pin = piFacePin(pin);
 	int ret;
 
 	if (isOnBoardPin(pin))
@@ -4653,24 +4653,35 @@ void digitalWrite (int pin, int value)
 	return;
 }
 
-/*
- * digitalWrite8:
- *	Set an output 8-bit byte on the device from the given pin number
- *********************************************************************************
-
-void digitalWrite8 (int pin, int value)
+/* Write eight consecutive pins; only the low byte of value is used. */
+void digitalWrite8(int pin, int value)
 {
-  struct wiringPiNodeStruct *node = wiringPiNodes ;
-
-  if ((pin & PI_GPIO_MASK) == 0)		// On-Board Pin
-    return ;
-  else
-  {
-    if ((node = wiringPiFindNode (pin)) != NULL)
-      node->digitalWrite8 (node, pin, value) ;
+  if (pin < 0 || pin > INT_MAX - 7) {
+    errno = EINVAL;
+    return;
   }
+  for (int bit = 0; bit < 8; ++bit)
+    digitalWrite(pin + bit, ((unsigned int)value >> bit) & 1U);
 }
- */
+
+/* Implemented in the core MCP23S17 unit, also used by devLib piFaceSetup. */
+extern int _wiringPiPiFaceSetup(int pinBase);
+
+int wiringPiSetupPiFaceForGpioProg(void)
+{
+  if (wiringPiSetup() < 0)
+    return -1;
+  return _wiringPiPiFaceSetup(200);
+}
+
+int wiringPiSetupPiFace(void)
+{
+  int result = wiringPiSetupPiFaceForGpioProg();
+  if (result == 0)
+    wiringPiMode = WPI_MODE_PIFACE;
+  return result;
+}
+
 
 /*
  * pwmWrite:
@@ -4681,8 +4692,9 @@ void digitalWrite8 (int pin, int value)
 void pwmWrite(int pin, int value)
 {
 	struct wiringPiNodeStruct *node = wiringPiNodes;
+  pin = piFacePin(pin);
 
-	if (pinToGpio == 0 || physToGpio == 0) {
+	if (isOnBoardPin(pin) && (pinToGpio == 0 || physToGpio == 0)) {
 		printf("please call wiringPiSetup first.\n");
 		return;
 	}
@@ -4694,7 +4706,7 @@ void pwmWrite(int pin, int value)
 	//}
 
 	// On-Board Pin needto fix me Jim
-	if (pin < MAX_PIN_NUM) {
+	if (isOnBoardPin(pin)) {
 		if (wiringPiMode == WPI_MODE_PINS)
 			pin = pinToGpio [pin];
 		else if (wiringPiMode == WPI_MODE_PHYS)
@@ -4712,7 +4724,7 @@ void pwmWrite(int pin, int value)
 		if ((node = wiringPiFindNode(pin)) != NULL) {
 			if (wiringPiDebug)
 				printf("Jim find node%s,%d\n", __func__, __LINE__);
-			node->digitalWrite(node, pin, value);
+			node->pwmWrite(node, pin, value);
 		}
 	}
 
@@ -4733,6 +4745,7 @@ void pwmWrite(int pin, int value)
 int analogRead (int pin)
 {
   struct wiringPiNodeStruct *node = wiringPiNodes ;
+  pin = piFacePin(pin);
 
   if ((node = wiringPiFindNode (pin)) == NULL)
     return 0 ;
@@ -4752,6 +4765,7 @@ int analogRead (int pin)
 void analogWrite (int pin, int value)
 {
   struct wiringPiNodeStruct *node = wiringPiNodes ;
+  pin = piFacePin(pin);
 
   if ((node = wiringPiFindNode (pin)) == NULL)
     return ;
@@ -4769,7 +4783,8 @@ void analogWrite (int pin, int value)
 
 void pwmToneWrite (int pin, int freq)
 {
-	if ((pin & PI_GPIO_MASK) == 0) {
+  if (!isOnBoardPin(pin)) { errno = EINVAL; return; }
+	if (isOnBoardPin(pin)) {
 		if (wiringPiMode == WPI_MODE_PINS)
 			pin = pinToGpio[pin];
 		else if (wiringPiMode == WPI_MODE_PHYS)
@@ -4843,42 +4858,12 @@ unsigned int digitalReadByte (void)
 
 void digitalWriteByte2 (const int value)
 {
-  register int mask = 1 ;
-  register int pin ;
-
-  /**/ if (wiringPiMode == WPI_MODE_GPIO_SYS)
-  {
-    for (pin = 20 ; pin < 28 ; ++pin)
-    {
-      digitalWrite (pin, value & mask) ;
-      mask <<= 1 ;
-    }
-    return ;
-  }
-  else
-  {
-    *(gpio + gpioToGPCLR [0]) = (~value & 0xFF) << 20 ; // 0x0FF00000; ILJ > CHANGE: Old causes glitch
-    *(gpio + gpioToGPSET [0]) = ( value & 0xFF) << 20 ;
-  }
+  digitalWrite8(20, value);
 }
 
 unsigned int digitalReadByte2 (void)
 {
-  int pin, x ;
-  uint32_t data = 0 ;
-
-  /**/ if (wiringPiMode == WPI_MODE_GPIO_SYS)
-  {
-    for (pin = 20 ; pin < 28 ; ++pin)
-    {
-      x = digitalRead (pin) ;
-      data = (data << 1) | x ;
-    }
-  }
-  else 
-    data = ((*(gpio + gpioToGPLEV [0])) >> 20) & 0xFF ; // First bank for these pins
-
-  return data ;
+  return digitalRead8(20);
 }
 
 
