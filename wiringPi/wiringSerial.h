@@ -226,6 +226,9 @@ extern int     serialGetCapabilities    (const int fd, uint64_t *capabilities) ;
  * Optional cancellable context API. It adds one allocation at open time only;
  * read/write buffers are never copied. serialContextCancel* is thread-safe and
  * wakes a blocking serialContextRead/Write without closing the tty descriptor.
+ * Cancellation may also affect the next operation, matching Linux pySerial.
+ * A cancelled write sets errno=ECANCELED and returns the count acknowledged
+ * before cancellation; additional bytes may already be queued in the tty.
  */
 extern serialContext *serialContextOpen       (const char *device, const serialConfig *config) ;
 extern serialContext *serialContextFromFd     (const int fd, const int takeOwnership) ;
