@@ -36,10 +36,13 @@ endif
 DEBUG	= $(WIRINGOP_RELEASE_FLAGS)
 CC	= gcc
 INCLUDE	= -I$(DESTDIR)$(PREFIX)/include
-CFLAGS	= $(DEBUG) -Wall -Wextra $(INCLUDE) -Winline -pipe
+CFLAGS	= $(DEBUG) $(WIRINGOP_WARNING_FLAGS) $(INCLUDE) -Winline -pipe
 
 LDFLAGS	= $(WIRINGOP_LINK_FLAGS) -L$(DESTDIR)$(PREFIX)/lib
 LIBS    = -lwiringPi -lwiringPiDev -lpthread -lrt -lm -lcrypt
+ifeq ($(WIRINGOP_LINK_MODE),static)
+LIBS = $(DESTDIR)$(PREFIX)/lib/libwiringPiDev.a $(DESTDIR)$(PREFIX)/lib/libwiringPi.a -lpthread -lrt -lm -lcrypt
+endif
 
 # May not need to  alter anything below this line
 ###############################################################################
@@ -53,7 +56,7 @@ all:		gpio
 version.h:	../VERSION
 	$Q echo Need to run newVersion above.
 
-gpio:	$(OBJ)
+gpio:	$(OBJ) $(filter %.a,$(LIBS))
 	$Q echo [Link]
 	$Q $(CC) -o $@ $(OBJ) $(LDFLAGS) $(LIBS)
 

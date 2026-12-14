@@ -35,7 +35,7 @@ endif
 DEBUG	= $(WIRINGOP_RELEASE_FLAGS)
 CC	= gcc
 INCLUDE	= -I$(DESTDIR)$(PREFIX)/include
-CFLAGS	= $(DEBUG) -Wall -Wextra $(INCLUDE) -Winline -pipe
+CFLAGS	= $(DEBUG) $(WIRINGOP_WARNING_FLAGS) $(INCLUDE) -Winline -pipe
 
 LDFLAGS	= $(WIRINGOP_LINK_FLAGS) -L$(DESTDIR)$(PREFIX)/lib
 LIBS    = -lwiringPi -lwiringPiDev -lpthread -lrt -lm -lcrypt

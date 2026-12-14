@@ -1,4 +1,6 @@
 *.o
+/.test-build/
+*.a
 *.so
 lib*.so.*
 *~

@@ -41,7 +41,7 @@ DEBUG	= $(WIRINGOP_RELEASE_FLAGS)
 CC	?= gcc
 INCLUDE	= -I.
 DEFS	= -D_GNU_SOURCE
-CFLAGS	= $(DEBUG) $(DEFS) -Wformat=2 -Wextra -Winline $(INCLUDE) -pipe -fPIC
+CFLAGS	= $(DEBUG) $(DEFS) $(WIRINGOP_WARNING_FLAGS) -Winline $(INCLUDE) -pipe -fPIC
 #CFLAGS	= $(DEBUG) $(DEFS) -Wformat=2 -Wall -Wextra -Wconversion -Winline $(INCLUDE) -pipe -fPIC
 
 LIBS    = -lm -lpthread -lrt -lcrypt
@@ -52,7 +52,7 @@ SRC	=	wiringPi.c						\
 		wiringSerial.c wiringShift.c				\
 		piHiPri.c piThread.c					\
 		wiringPiSPI.c wiringPiI2C.c				\
-		softPwm.c softTone.c					\
+		softPwm.c softServo.c softTone.c				\
 		mcp23008.c mcp23016.c mcp23017.c			\
 		mcp23s08.c mcp23s17.c					\
 		sr595.c							\
@@ -71,12 +71,17 @@ HEADERS =	$(shell ls *.h)
 
 OBJ	=	$(SRC:.c=.o)
 
-all:		$(DYNAMIC)
+all:		$(STATIC)
 
 
 .PHONY:	static
-static:	
-		$Q cat noMoreStatic
+static:		$(STATIC)
+
+shared:		$(DYNAMIC)
+
+$(STATIC):	$(OBJ)
+	$Q echo "[Link (Static)]"
+	$Q $(AR) rcs $(STATIC) $(OBJ)
 
 $(DYNAMIC):	$(OBJ)
 	$Q echo "[Link (Dynamic)]"
@@ -99,7 +104,15 @@ tags:	$(SRC)
 
 
 .PHONY:	install
-install:	$(DYNAMIC)
+install:	install-static
+
+.PHONY: install-static install-shared shared
+install-static:	$(STATIC)
+	$Q install -d $(DESTDIR)$(PREFIX)/include $(DESTDIR)$(PREFIX)/lib
+	$Q install -m 0644 $(HEADERS) $(DESTDIR)$(PREFIX)/include
+	$Q install -m 0644 $(STATIC) $(DESTDIR)$(PREFIX)/lib
+
+install-shared:	$(DYNAMIC)
 	$Q echo "[Install Headers]"
 	$Q install -m 0755 -d						$(DESTDIR)$(PREFIX)/include
 	$Q install -m 0644 $(HEADERS)					$(DESTDIR)$(PREFIX)/include
